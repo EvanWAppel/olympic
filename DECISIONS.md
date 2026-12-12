@@ -134,3 +134,24 @@ Six older v1 deployment URLs (`*-evan-appel-s-projects.vercel.app`) served the s
 - **Anonymous smoke table:** the 9 paths now expect 403 (was 401/307, and `/login` was public), or, through the custom domain, a 302 to an `https://*.cloudflareaccess.com` login. So the probe passes against the origin, a local prod build and `olympic.evanappel.me` alike. The login endpoints, previously exempt, are now probed: the proxy refuses before any challenge row is written.
 - **One verifier per server bundle, not per process.** The proxy, route handlers and instrumentation load separately, so each holds its own key cache. The startup `check()` validates the config but doesn't warm the proxy's keys. Accepted: not a security issue, and the first guarded request after a cold start pays one certs fetch.
 - **Not done:** Preview env vars (CLI 54 needs an interactive prompt). Preview `*.vercel.app` deploys never carry an Access token, so those paths fail closed there either way.
+
+## 2026-12-12 — Public `GET /api/steps` for the points scheme (DRAFT, Evan to confirm)
+
+**Context.** Evan wants his phone steps to earn points in todo-dashboard's wins scheme. The
+scheme's scheduled Claude runs need yesterday's step total without a passkey. Separately, the
+dashboard has shown no phone data since about 2026-08-22: the nightly push stopped.
+
+**Decisions.**
+- **Public, read-only `GET /api/steps?days=N` (default 7, max 366) returns `{timezone, days:
+  [{date, steps}]}`.** The steps are the dashboard's own deduplicated `totalSteps`, which the
+  public dashboard already charts for the trailing year, so this exposes nothing new. Rejected a
+  Bearer read token: it would hide nothing and add a secret to mint, store and rotate. Rejected
+  putting it under Cloudflare Access: the scheduled runs can't sign in. It returns only date and
+  steps, not distance or calories, and sends `Cache-Control: no-store`. Added to the anonymous
+  smoke table as a public route.
+- **Steps stay in the database, not in git.** Rejected an iOS Shortcut that commits a step log
+  to this repo through the GitHub API: the repo is public, so daily counts would sit in history
+  forever, and the data would live in two places.
+- **The phone side is a documented iOS Shortcut posting to the existing ingest endpoint**
+  (`docs/iphone-steps-shortcut.md`), as a free replacement or backup for Health Auto Export. No
+  server change was needed. Setting it up also rotates the leaked ingest secret (N2).
