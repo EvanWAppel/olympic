@@ -89,6 +89,7 @@ export function smokeRoutes(now = new Date()) {
     // Public API.
     pub("GET", "/api/workouts", { note: "public list incl. notes preview (PRD §6)" }),
     pub("GET", "/api/version"),
+    pub("GET", "/api/steps", { note: "daily step totals, same numbers the dashboard charts" }),
 
     // Cloudflare Access app (src/lib/access.ts ACCESS_PATHS): without an
     // Access token the proxy answers 403 before any handler runs. Through
