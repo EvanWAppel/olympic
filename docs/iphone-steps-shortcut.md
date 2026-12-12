@@ -26,11 +26,20 @@ shortcut carries its headers, secret included.
 
 ## 2. Build the automation
 
+Do this on the iPhone: the Mac's Shortcuts app has no Health actions.
+
 Shortcuts app → **Automation** tab → **+** → **Time of Day**.
 
 - Time: **11:45 PM**, **Daily**, **Run Immediately** (turn off "Notify When Run" if you like).
-- Tap **Next** → **New Blank Automation**, then add these actions in order. Search for each by
-  name at the bottom of the editor.
+- Tap **Next** → **New Blank Automation** (newer iOS: **New Shortcut**, which opens an editor
+  with the time trigger at the top). Add these actions in order, searching for each by name at
+  the bottom of the editor.
+- In each *Find Health Samples*, the date filter is **Start Date** → **is today** (tap "is in the
+  last" to change it). Don't add a "Value is …" filter: Value is the number itself. Turn
+  **Fill Missing** off.
+- To put a variable into a field, delete any placeholder word, tap **Select Variable**, and tap
+  the small blue output label under the action you want. A real variable shows as a colored
+  bubble; a typed word is just text.
 
 **Steps**
 
@@ -55,8 +64,10 @@ Shortcuts app → **Automation** tab → **+** → **Time of Day**.
 
 **Send it**
 
-10. **Format Date** — *Current Date*, Date Format **Custom**, format string `yyyy-MM-dd`.
-11. **Set Variable** — `Day`.
+10. **Date** — the action named just "Date"; it outputs the current date.
+11. **Format Date** — input: the *Date* from step 10 (a colored bubble, not the grey "Current
+    Date" placeholder, which leaves the date empty). Date Format **Custom**, format string
+    `yyyy-MM-dd`. Its output is *Formatted Date*; use that wherever `[Day]` appears below.
 12. **Text** — type this, inserting the variables where the brackets are (long-press → *Select
     Variable*, or tap the variable bar above the keyboard):
 
@@ -75,8 +86,9 @@ Shortcuts app → **Automation** tab → **+** → **Time of Day**.
     - Headers: `Authorization` = `Bearer <the secret from step 1>`, and
       `Content-Type` = `application/json`
     - Request Body: **File**, and pick the *Text* from step 12.
-14. **Show Notification** — body: *Contents of URL*. Keep this for the first week so you can see
-    each night's answer, then delete it.
+14. **Show Content** (older iOS: *Show Result*) — *Contents of URL*, for testing. Delete it once
+    the test passes, or the nightly run will pop it up; a **Show Notification** with the same
+    content is the quieter option if you want to see each night's answer.
 
 Tap **Done**.
 
@@ -89,6 +101,8 @@ Open the automation and tap the **play** button at the bottom of the editor.
 - **`401`:** the `Authorization` header is wrong. It must be `Bearer`, one space, then the secret.
 - **`400 invalid_input`:** a number didn't come through as a plain number (for example `8,123`).
   Add a **Round Number** action (Ones place) after each *Calculate Statistics*, then retry.
+- **Blank reply, dashboard still 0:** add a *Show Content* of the *Text* above *Get Contents of
+  URL* and run again. `"date":""` means the Format Date input isn't a real date (step 11).
 - **Steps about double the Health app's figure:** the Watch and iPhone both counted. Make sure
   Group By is **Day** in each *Find Health Samples*.
 
